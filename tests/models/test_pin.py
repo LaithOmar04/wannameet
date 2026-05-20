@@ -11,7 +11,7 @@ def test_valid_pin_is_created_successfully():
     assert pin.lat == lat
     assert pin.lng == lng
     assert pin.user_id == user_id
-    assert pin.id is None
+    assert pin.pin_id is None
     assert pin.created_at is None
 
 def test_pin_raises_error_when_lat_is_none():
@@ -50,11 +50,11 @@ def test_pin_allows_optional_id_and_created_at():
     created_at_dt = datetime.now()
     
     # Test with explicit None for id and created_at
-    pin_default = Pin(lat=lat, lng=lng, user_id=user_id, id=None, created_at=None)
-    assert pin_default.id is None
+    pin_default = Pin(lat=lat, lng=lng, user_id=user_id, pin_id=None, created_at=None)
+    assert pin_default.pin_id is None
     assert pin_default.created_at is None
 
     # Test with actual values for id and created_at
-    pin_with_values = Pin(lat=lat, lng=lng, user_id=user_id, id=pin_id, created_at=created_at_dt)
-    assert pin_with_values.id == pin_id
+    pin_with_values = Pin(lat=lat, lng=lng, user_id=user_id, pin_id=pin_id, created_at=created_at_dt)
+    assert pin_with_values.pin_id == pin_id
     assert pin_with_values.created_at == created_at_dt

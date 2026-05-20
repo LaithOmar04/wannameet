@@ -9,7 +9,7 @@ class Pin:
     lat: float
     lng: float
     user_id: str
-    id: Optional[str] = None
+    pin_id: Optional[str] = None
     created_at: Optional[datetime] = None
 
     def __post_init__(self):

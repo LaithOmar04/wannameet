@@ -17,12 +17,12 @@ class FakePinStorage(PinStorage):
         self._id_counter += 1
 
         saved_pin = Pin(
-            id=new_id,
+            pin_id=new_id,
             lat=pin.lat,
             lng=pin.lng,
             user_id=pin.user_id,
             created_at=datetime.now()
         )
 
-        self._db[saved_pin.id] = saved_pin
+        self._db[saved_pin.pin_id] = saved_pin
         return saved_pin

@@ -9,7 +9,7 @@ def test_save_valid_pin_returns_pin_with_generated_id():
     
     saved_pin = storage.save_pin(pin)
     
-    assert saved_pin.id is not None
+    assert saved_pin.pin_id is not None
     assert saved_pin.created_at is not None
     assert saved_pin.lat == pin.lat
     assert saved_pin.lng == pin.lng
@@ -24,8 +24,8 @@ def test_save_pin_increments_id_each_time():
     saved_pin1 = storage.save_pin(pin1)
     saved_pin2 = storage.save_pin(pin2)
     
-    assert saved_pin1.id == "1"
-    assert saved_pin2.id == "2"
+    assert saved_pin1.pin_id == "1"
+    assert saved_pin2.pin_id == "2"
 
 def test_save_pin_raises_storage_error_when_force_error_is_true():
     storage = FakePinStorage(force_error=True)
@@ -40,8 +40,8 @@ def test_saved_pin_is_stored_in_internal_db():
     
     saved_pin = storage.save_pin(pin)
     
-    assert saved_pin.id in storage._db
-    assert storage._db[saved_pin.id] == saved_pin
+    assert saved_pin.pin_id in storage._db
+    assert storage._db[saved_pin.pin_id] == saved_pin
 
 def test_save_pin_does_not_mutate_input_pin():
     storage = FakePinStorage()
@@ -49,5 +49,5 @@ def test_save_pin_does_not_mutate_input_pin():
     
     storage.save_pin(pin)
     
-    assert pin.id is None
+    assert pin.pin_id is None
     assert pin.created_at is None
