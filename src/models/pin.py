@@ -4,13 +4,18 @@ from typing import Optional
 
 class InvalidPinError(Exception):
     pass
+
 @dataclass
 class Pin:
     lat: float
     lng: float
     user_id: str
+    title: str
+    description: str
+    category: str
     pin_id: Optional[str] = None
     created_at: Optional[datetime] = None
+    expires_at: Optional[datetime] = None
 
     def __post_init__(self):
         if self.lat is None or self.lng is None:
@@ -24,3 +29,12 @@ class Pin:
 
         if not self.user_id:
             raise InvalidPinError("user_id cannot be empty")
+        
+        if not self.title:
+            raise InvalidPinError("title cannot be empty or None")
+
+        if not self.description:
+            raise InvalidPinError("description cannot be empty or None")
+        
+        if not self.category:
+            raise InvalidPinError("category cannot be empty or None")

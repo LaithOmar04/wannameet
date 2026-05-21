@@ -21,7 +21,11 @@ class FakePinStorage(PinStorage):
             lat=pin.lat,
             lng=pin.lng,
             user_id=pin.user_id,
-            created_at=datetime.now()
+            title=pin.title,
+            description=pin.description,
+            category=pin.category,
+            created_at=datetime.now(),
+            expires_at=pin.expires_at
         )
 
         self._db[saved_pin.pin_id] = saved_pin
