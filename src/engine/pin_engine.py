@@ -12,7 +12,7 @@ class PinEngineError(Exception):
 
 class PinEngine:
     def __init__(self, storage: PinStorage):
-        self._storage = storage  # Renamed to _storage
+        self._storage = storage
 
     def create_pin(
         self,
@@ -56,7 +56,7 @@ class PinEngine:
 
         # 4. Save pin
         try:
-            saved_pin = self._storage.save_pin(pin) # Updated to _storage
+            saved_pin = self._storage.save_pin(pin)
         except Exception as e:
             raise PinEngineError(f"Failed to save pin: {e}") from e
 
