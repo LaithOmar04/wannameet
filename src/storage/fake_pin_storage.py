@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, UTC
 from src.models.pin import Pin
 from src.storage.pin_storage import PinStorage, StorageError
 from typing import Dict
@@ -24,7 +24,7 @@ class FakePinStorage(PinStorage):
             title=pin.title,
             description=pin.description,
             category=pin.category,
-            created_at=datetime.now(),
+            created_at=datetime.now(UTC),
             expires_at=pin.expires_at
         )
 

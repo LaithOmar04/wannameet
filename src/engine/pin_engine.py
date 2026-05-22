@@ -2,8 +2,8 @@ from datetime import datetime, timedelta, UTC
 from models.pin import Pin, InvalidPinError
 from storage.pin_storage import PinStorage
 
-MAX_TITLE_LENGTH = 100
-MAX_DESCRIPTION_LENGTH = 500
+MAX_TITLE_LENGTH = 50
+MAX_DESCRIPTION_LENGTH = 100
 DEFAULT_PIN_LIFETIME_HOURS = 1
 ALLOWED_CATEGORIES = {"sports", "study", "food", "gaming", "music", "other"}
 
