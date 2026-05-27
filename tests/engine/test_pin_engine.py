@@ -1,6 +1,6 @@
 import pytest
-from datetime import datetime
-from src.engine.pin_engine import PinEngine, PinEngineError, MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH
+from datetime import datetime, timedelta, timezone
+from src.engine.pin_engine import PinEngine, PinEngineError, MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_SEARCH_RADIUS_KM
 from src.models.pin import Pin
 from src.storage.fake_pin_storage import FakePinStorage
 
@@ -126,3 +126,112 @@ def test_create_pin_storage_failure(mocker):
             lng=VALID_LNG,
             user_id=VALID_USER_ID,
         )
+
+class TestGetNearbyPins:
+    @pytest.mark.parametrize("lat, lng, radius, expected_error", [
+        (90.1, VALID_LNG, 1, "latitude must be within"),
+        (-90.1, VALID_LNG, 1, "latitude must be within"),
+        (VALID_LAT, 180.1, 1, "longitude must be within"),
+        (VALID_LAT, -180.1, 1, "longitude must be within"),
+        (VALID_LAT, VALID_LNG, 0, "radius must be > 0"),
+        (VALID_LAT, VALID_LNG, -1, "radius must be > 0"),
+        (VALID_LAT, VALID_LNG, MAX_SEARCH_RADIUS_KM + 1, f"radius must be <= {MAX_SEARCH_RADIUS_KM}"),
+    ])
+    def test_get_nearby_pins_invalid_inputs(self, pin_engine: PinEngine, lat: float, lng: float, radius: float, expected_error: str):
+        """Tests that get_nearby_pins raises PinEngineError for invalid inputs."""
+        with pytest.raises(PinEngineError, match=expected_error):
+            pin_engine.get_nearby_pins(lat=lat, lng=lng, radius=radius)
+
+    def test_get_nearby_pins_no_pins_in_storage(self, pin_engine: PinEngine):
+        """Tests that an empty list is returned when no pins exist in storage."""
+        pins = pin_engine.get_nearby_pins(lat=VALID_LAT, lng=VALID_LNG, radius=1)
+        assert pins == []
+
+    def test_get_nearby_pins_excludes_expired_pins(self, pin_engine: PinEngine):
+        """Tests that expired pins are not included in the results."""
+        # 1. Create an active pin that should be returned
+        active_pin = pin_engine.create_pin(
+            title="Active Pin",
+            description="This is an active pin.",
+            category="other",
+            lat=VALID_LAT,
+            lng=VALID_LNG,
+            user_id="user-active"
+        )
+        # 2. Manually create and save an expired pin
+        expired_pin = Pin(
+            title="Expired Pin",
+            description="This pin is expired.",
+            category="other",
+            lat=VALID_LAT,
+            lng=VALID_LNG,
+            user_id="user-expired",
+            expires_at=datetime.now(timezone.utc) - timedelta(hours=1)
+        )
+        pin_engine._storage.save_pin(expired_pin)
+
+        # 3. Get nearby pins
+        pins = pin_engine.get_nearby_pins(lat=VALID_LAT, lng=VALID_LNG, radius=1)
+
+        # 4. Verify only the active pin is returned
+        assert len(pins) == 1
+        assert pins[0].pin_id == active_pin.pin_id
+
+    def test_get_nearby_pins_excludes_pins_outside_radius(self, pin_engine: PinEngine):
+        """Tests that pins located outside the search radius are excluded."""
+        pin_engine.create_pin(
+            title="Distant Pin",
+            description="This pin is too far.",
+            category="other",
+            lat=VALID_LAT + 1.5,
+            lng=VALID_LNG,
+            user_id="user-far"
+        )
+        pins = pin_engine.get_nearby_pins(lat=VALID_LAT, lng=VALID_LNG, radius=1)
+        assert pins == []
+
+    def test_get_nearby_pins_includes_pins_inside_radius(self, pin_engine: PinEngine):
+        """Tests that multiple pins within the radius are correctly returned."""
+        pin1 = pin_engine.create_pin("Pin 1", "desc", "other", VALID_LAT + 0.1, VALID_LNG, "u1")
+        pin2 = pin_engine.create_pin("Pin 2", "desc", "other", VALID_LAT, VALID_LNG - 0.1, "u2")
+
+        pins = pin_engine.get_nearby_pins(lat=VALID_LAT, lng=VALID_LNG, radius=1)
+        
+        assert len(pins) == 2
+        returned_ids = {p.pin_id for p in pins}
+        assert {pin1.pin_id, pin2.pin_id} == returned_ids
+
+    def test_get_nearby_pins_are_sorted_by_distance(self, pin_engine: PinEngine):
+        """Tests that results are sorted from nearest to farthest."""
+        # Create pins at various distances
+        p_far = pin_engine.create_pin("Far", "desc", "other", VALID_LAT + 0.3, VALID_LNG, "u3")
+        p_near = pin_engine.create_pin("Near", "desc", "other", VALID_LAT + 0.1, VALID_LNG, "u1")
+        p_mid = pin_engine.create_pin("Mid", "desc", "other", VALID_LAT + 0.2, VALID_LNG, "u2")
+
+        pins = pin_engine.get_nearby_pins(lat=VALID_LAT, lng=VALID_LNG, radius=1)
+        
+        assert len(pins) == 3
+        assert pins[0].pin_id == p_near.pin_id
+        assert pins[1].pin_id == p_mid.pin_id
+        assert pins[2].pin_id == p_far.pin_id
+
+    def test_get_nearby_pins_returns_empty_list_for_no_matches(self, pin_engine: PinEngine):
+        """Tests that an empty list is returned when no pins match the query."""
+        # Create a pin that is outside the search radius
+        pin_engine.create_pin(
+            "Far Pin", "desc", "other", VALID_LAT + 2, VALID_LNG, "u-far"
+        )
+        # Create an expired pin that is within the radius
+        expired_pin = Pin(
+            title="Expired Pin",
+            description="desc",
+            category="other",
+            lat=VALID_LAT,
+            lng=VALID_LNG,
+            user_id="u-expired",
+            expires_at=datetime.now(timezone.utc) - timedelta(hours=1)
+        )
+        pin_engine._storage.save_pin(expired_pin)
+
+        pins = pin_engine.get_nearby_pins(lat=VALID_LAT, lng=VALID_LNG, radius=1)
+        assert pins == []

@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, UTC
+from math import sqrt
 from models.pin import Pin, InvalidPinError
 from storage.pin_storage import PinStorage
 
@@ -6,6 +7,7 @@ MAX_TITLE_LENGTH = 50
 MAX_DESCRIPTION_LENGTH = 100
 DEFAULT_PIN_LIFETIME_HOURS = 1
 ALLOWED_CATEGORIES = {"sports", "study", "food", "gaming", "music", "other"}
+MAX_SEARCH_RADIUS_KM = 2
 
 class PinEngineError(Exception):
     pass
@@ -62,3 +64,46 @@ class PinEngine:
 
         # 5. Return the saved Pin
         return saved_pin
+
+    def _is_pin_expired(self, pin: Pin) -> bool:
+        # Checks if a pin is expired.
+        return pin.expires_at is not None and pin.expires_at <= datetime.now(UTC)
+
+    def _calculate_distance(self, pin: Pin, lat: float, lng: float) -> float:
+        # Calculates Euclidean distance between a pin and a coordinate.
+        return sqrt((pin.lat - lat)**2 + (pin.lng - lng)**2)
+
+    def get_nearby_pins(
+        self,
+        lat: float,
+        lng: float,
+        radius: float
+    ) -> list[Pin]:
+        # 1. Validate inputs
+        if lat is None or lng is None:
+            raise PinEngineError("lat and lng cannot be None")
+        if not (-90 <= lat <= 90):
+            raise PinEngineError(f"latitude must be within [-90, 90], but was {lat}")
+        if not (-180 <= lng <= 180):
+            raise PinEngineError(f"longitude must be within [-180, 180], but was {lng}")
+        if radius <= 0:
+            raise PinEngineError("radius must be > 0")
+        if radius > MAX_SEARCH_RADIUS_KM:
+            raise PinEngineError(f"radius must be <= {MAX_SEARCH_RADIUS_KM}")
+
+        # 2. Retrieve all pins
+        all_pins = self._storage.get_all_pins()
+
+        # 3. Filter for active pins and calculate distance
+        pins_with_distance = []
+        for pin in all_pins:
+            if not self._is_pin_expired(pin):
+                distance = self._calculate_distance(pin, lat, lng)
+                if distance <= radius:
+                    pins_with_distance.append((pin, distance))
+        
+        # 4. Sort results by distance
+        pins_with_distance.sort(key=lambda item: item[1])
+
+        # 5. Return sorted list of pins
+        return [item[0] for item in pins_with_distance]
