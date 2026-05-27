@@ -116,3 +116,59 @@ def test_save_pin_does_not_mutate_input_pin():
     
     assert pin.pin_id is None
     assert pin.created_at is None
+
+def test_get_all_pins_empty():
+    storage = FakePinStorage()
+    assert storage.get_all_pins() == []
+
+def test_get_all_pins_returns_all_saved_pins():
+    storage = FakePinStorage()
+    pin1 = Pin(lat=1.0, lng=1.0, user_id="user1", title="t1", description="d1", category="c1")
+    pin2 = Pin(lat=2.0, lng=2.0, user_id="user2", title="t2", description="d2", category="c2")
+    
+    saved_pin1 = storage.save_pin(pin1)
+    saved_pin2 = storage.save_pin(pin2)
+    
+    all_pins = storage.get_all_pins()
+    
+    assert len(all_pins) == 2
+    pin_ids = {pin.pin_id for pin in all_pins}
+    assert {saved_pin1.pin_id, saved_pin2.pin_id} == pin_ids
+
+def test_get_all_pins_preserves_insertion_order():
+    storage = FakePinStorage()
+    pin1 = Pin(lat=1.0, lng=1.0, user_id="user1", title="t1", description="d1", category="c1")
+    pin2 = Pin(lat=2.0, lng=2.0, user_id="user2", title="t2", description="d2", category="c2")
+    
+    saved_pin1 = storage.save_pin(pin1)
+    saved_pin2 = storage.save_pin(pin2)
+    
+    all_pins = storage.get_all_pins()
+    
+    assert all_pins[0].pin_id == saved_pin1.pin_id
+    assert all_pins[1].pin_id == saved_pin2.pin_id
+
+def test_get_all_pins_returns_new_list():
+    storage = FakePinStorage()
+    pin1 = Pin(lat=1.0, lng=1.0, user_id="user1", title="t1", description="d1", category="c1")
+    storage.save_pin(pin1)
+    
+    pins1 = storage.get_all_pins()
+    pins2 = storage.get_all_pins()
+    
+    assert pins1 is not pins2
+
+def test_get_all_pins_does_not_mutate_internal_storage():
+    storage = FakePinStorage()
+    pin1 = Pin(lat=1.0, lng=1.0, user_id="user1", title="t1", description="d1", category="c1")
+    storage.save_pin(pin1)
+    
+    all_pins = storage.get_all_pins()
+    all_pins.clear()
+    
+    assert len(storage.get_all_pins()) == 1
+
+def test_get_all_pins_raises_storage_error():
+    storage = FakePinStorage(force_error=True)
+    with pytest.raises(StorageError):
+        storage.get_all_pins()

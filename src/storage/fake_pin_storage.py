@@ -30,3 +30,8 @@ class FakePinStorage(PinStorage):
 
         self._db[saved_pin.pin_id] = saved_pin
         return saved_pin
+
+    def get_all_pins(self) -> list[Pin]:
+        if self._force_error:
+            raise StorageError("Simulated database failure")
+        return list(self._db.values())
