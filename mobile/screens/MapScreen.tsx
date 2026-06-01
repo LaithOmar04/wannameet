@@ -1,20 +1,40 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+// TODO: Get current user location for initial region
+const initialRegion = {
+  latitude: 34.0689,
+  longitude: -117.8235,
+  latitudeDelta: 0.02,
+  longitudeDelta: 0.02,
+};
 
 const MapScreen: React.FC = () => {
+  // TODO: Load nearby pins from backend
+  // TODO: Add a button to refresh pins
+  // TODO: Add a button to create a new pin
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
+      <View style={styles.header}>
         <Text style={styles.title}>Wannameet</Text>
-        <Text style={styles.placeholderText}>Map screen coming soon.</Text>
-        {/* TODO: Add components for: */}
-        {/* - Current location display */}
-        {/* - Map rendering (e.g., using react-native-maps) */}
-        {/* - Nearby pin loading/display */}
-        {/* - Refresh button */}
-        {/* - Create-pin button */}
-        {/* - Pin details view (on pin tap) */}
       </View>
+      <MapView
+        style={styles.map}
+        provider={PROVIDER_DEFAULT}
+        initialRegion={initialRegion}
+      >
+        {/* // TODO: Handle opening pin details on marker press */}
+        <Marker
+          coordinate={{
+            latitude: initialRegion.latitude,
+            longitude: initialRegion.longitude,
+          }}
+          title="Test Pin"
+        />
+      </MapView>
     </SafeAreaView>
   );
 };
@@ -24,20 +44,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  content: {
-    flex: 1,
+  header: {
+    padding: 15,
+    backgroundColor: '#fff',
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
   },
   title: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 10,
   },
-  placeholderText: {
-    fontSize: 16,
-    color: '#888',
+  map: {
+    flex: 1,
+    width: '100%',
   },
 });
 

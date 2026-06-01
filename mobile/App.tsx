@@ -1,9 +1,12 @@
 import MapScreen from './screens/MapScreen';
 import { StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export default function App() {
   return (
-    <MapScreen />
+    <SafeAreaProvider>
+      <MapScreen />
+    </SafeAreaProvider>
   );
 }
 
