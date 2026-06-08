@@ -17,6 +17,11 @@ const initialRegion = {
 
 const MapScreen: React.FC = () => {
   const [isCreatePinModalVisible, setIsCreatePinModalVisible] = useState(false);
+  // TODO: Use current GPS location to initialize the map region.
+  const [mapCenter, setMapCenter] = useState({
+    latitude: initialRegion.latitude,
+    longitude: initialRegion.longitude,
+  });
   const [pins, setPins] = useState<Pin[]>([]);
   const [isCreatingPin, setIsCreatingPin] = useState(false);
   const [createPinError, setCreatePinError] = useState<string | null>(null);
@@ -52,6 +57,8 @@ const MapScreen: React.FC = () => {
         style={styles.map}
         provider={PROVIDER_GOOGLE}
         initialRegion={initialRegion}
+        // TODO: Pin placement currently uses map center coordinates.
+        onRegionChangeComplete={(region) => setMapCenter({ latitude: region.latitude, longitude: region.longitude })}
       >
         {pins.map((pin, index) => (
           <Marker
@@ -76,8 +83,8 @@ const MapScreen: React.FC = () => {
         visible={isCreatePinModalVisible}
         onClose={() => setIsCreatePinModalVisible(false)}
         onSubmit={handleCreatePin}
-        defaultLat={initialRegion.latitude}
-        defaultLng={initialRegion.longitude}
+        defaultLat={mapCenter.latitude}
+        defaultLng={mapCenter.longitude}
         userId="test_user"
       />
     </SafeAreaView>
