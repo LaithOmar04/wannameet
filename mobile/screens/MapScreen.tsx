@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Alert } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
-// import { MapPinPlus } from 'lucide-react-native';
 import CreatePinModal from '../components/CreatePinModal';
-import { CreatePinRequest } from '../types/pin';
+// import { MapPinPlus } from 'lucide-react-native';
+import { createPin } from '../services/pinService';
+import { CreatePinRequest, Pin } from '../types/pin';
 
 // TODO: Get current user location for initial region
 const initialRegion = {
@@ -16,16 +17,31 @@ const initialRegion = {
 
 const MapScreen: React.FC = () => {
   const [isCreatePinModalVisible, setIsCreatePinModalVisible] = useState(false);
+  const [pins, setPins] = useState<Pin[]>([]);
+  const [isCreatingPin, setIsCreatingPin] = useState(false);
+  const [createPinError, setCreatePinError] = useState<string | null>(null);
 
-  const handleCreatePin = (pinData: CreatePinRequest) => {
-    console.log('New Pin Submitted:', pinData);
-    Alert.alert('Pin Created', `Title: ${pinData.title}\nCategory: ${pinData.category}\nLat: ${pinData.lat}, Lng: ${pinData.lng}`);
-    setIsCreatePinModalVisible(false);
+  const handleCreatePin = async (data: CreatePinRequest) => {
+    setIsCreatingPin(true);
+    setCreatePinError(null);
+    try {
+      const createdPin = await createPin(data);
+      setPins(prevPins => [...prevPins, createdPin]);
+      setIsCreatePinModalVisible(false);
+    } catch (error: any) {
+      const errorMessage = error.message || 'An unexpected error occurred.';
+      setCreatePinError(errorMessage);
+      console.error('Failed to create pin:', error);
+
+      Alert.alert('Error', `Failed to create pin: ${errorMessage}`);
+    } finally {
+      setIsCreatingPin(false);
+    }
   };
+
 
   // TODO: Load nearby pins from backend
   // TODO: Add a button to refresh pins
-  // TODO: Add a button to create a new pin
 
   return (
     <SafeAreaView style={styles.container}>
@@ -37,14 +53,14 @@ const MapScreen: React.FC = () => {
         provider={PROVIDER_GOOGLE}
         initialRegion={initialRegion}
       >
-        {/* // TODO: Handle opening pin details on marker press */}
-        <Marker
-          coordinate={{
-            latitude: initialRegion.latitude,
-            longitude: initialRegion.longitude,
-          }}
-          title="Test Pin"
-        />
+        {pins.map((pin, index) => (
+          <Marker
+            key={pin.pin_id || index}
+            coordinate={{ latitude: pin.lat, longitude: pin.lng }}
+            title={pin.title}
+            description={pin.description}
+          />
+        ))}
       </MapView>
 
       <TouchableOpacity
@@ -52,10 +68,10 @@ const MapScreen: React.FC = () => {
         onPress={() => setIsCreatePinModalVisible(true)}
       >
         {/* TODO: add svg support */}
-        {/* <MapPinPlus size={28} color="white" /> */}
-        <Text style="">+</Text>
+        <Text style={{color: 'white', fontSize: 28, lineHeight: 30}}>+</Text>
       </TouchableOpacity>
 
+      {/* TODO: Pass isCreatingPin and createPinError to CreatePinModal if it's updated to accept them. */}
       <CreatePinModal
         visible={isCreatePinModalVisible}
         onClose={() => setIsCreatePinModalVisible(false)}

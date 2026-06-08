@@ -1,9 +1,11 @@
 import { Pin, CreatePinRequest } from "../types/pin";
+import Constants from "expo-constants";
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE_URL = Constants.expoConfig?.extra?.apiUrl;
+console.log("RUNTIME API URL:", API_BASE_URL);
 
 if (!API_BASE_URL) {
-  console.warn("EXPO_PUBLIC_API_URL is not set");
+  throw new Error("API URL is not configured");
 }
 
 export async function createPin(data: CreatePinRequest): Promise<Pin> {

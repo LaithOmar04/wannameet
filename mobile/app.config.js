@@ -3,10 +3,16 @@ import dotenv from 'dotenv';
 
 dotenv.config({
   path: path.resolve(__dirname, '../.env'),
+  override: true, // Ensure root .env values override any stale Expo/shell env vars
 });
+
+console.log("CONFIG API URL:", process.env.EXPO_PUBLIC_API_URL);
 
 if (!process.env.GOOGLE_MAPS_ANDROID_API_KEY) {
   throw new Error('GOOGLE_MAPS_ANDROID_API_KEY is not set');
+}
+if (!process.env.EXPO_PUBLIC_API_URL) {
+  throw new Error('EXPO_PUBLIC_API_URL is not set');
 }
 
 export default {
@@ -36,6 +42,7 @@ export default {
           apiKey: process.env.GOOGLE_MAPS_ANDROID_API_KEY,
         },
       },
+      usesCleartextTraffic: true,
     },
 
     web: {
@@ -43,6 +50,7 @@ export default {
     },
 
     extra: {
+      apiUrl: process.env.EXPO_PUBLIC_API_URL,
       eas: {
         projectId: '9233db65-1426-4bae-8e3b-7c97b14dca06',
       },
