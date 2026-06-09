@@ -110,6 +110,14 @@ const MapScreen: React.FC = () => {
       )}
 
       <TouchableOpacity
+        style={styles.refreshPinsButton}
+        onPress={() => loadNearbyPins(mapCenter.latitude, mapCenter.longitude)}
+        disabled={isLoadingPins}
+      >
+        <Text style={{color: 'white', fontSize: 28, lineHeight: 30}}>{isLoadingPins ? "..." : "↻"}</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
         style={styles.addPinButton}
         onPress={() => setIsCreatePinModalVisible(true)}
       >
@@ -149,6 +157,25 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
     width: '100%',
+  },
+  refreshPinsButton: {
+    position: 'absolute',
+    bottom: 100,
+    right: 30,
+    backgroundColor: '#007AFF',
+    borderRadius: 25,
+    width: 50,
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   addPinButton: {
     position: 'absolute',
