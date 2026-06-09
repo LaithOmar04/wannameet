@@ -121,20 +121,89 @@ This document defines component ownership and contracts between the interface, e
 
 ---
 
-## Running the Project
+## Setup and Execution Instructions
 
-### Backend
+### Prerequisites
 
-From the project root:
+Install the following software before running the project:
+
+- Python 3.11+
+- Node.js 20+
+- npm
+- Expo CLI
+- Android Studio (for Android emulator support)
+- Git
+
+### Clone the Repository
+
+```bash
+git clone <repository-url>
+cd <repository-name>
+```
+
+### Backend Setup
+
+Create and activate a Python virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+Install backend dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the FastAPI server:
 
 ```bash
 fastapi dev src/api/main.py --host 0.0.0.0 --port 8000
 ```
 
-### Frontend
+### Frontend Setup
 
-From the `mobile/` directory:
+Navigate to the frontend directory:
+
+```bash
+cd mobile
+```
+
+Install frontend dependencies:
+
+```bash
+npm install
+```
+
+Create a `.env` file in the project root containing:
+
+```text
+GOOGLE_MAPS_ANDROID_API_KEY=<your-google-maps-api-key>
+EXPO_PUBLIC_API_URL=http://<your-local-ip>:8000
+```
+
+### Running the Application
+
+Start the Expo development server:
 
 ```bash
 npx expo start
 ```
+
+Then:
+
+1. Start the FastAPI backend.
+2. Start the Expo development server.
+3. Open the application using:
+   - Android Emulator, or
+   - Expo Go on an Android device.
+      - Note: Not all of the app's functions will work on Expo Go.
+4. Verify that the map loads successfully.
+5. Create a pin and confirm it appears on the map.
+6. Refresh nearby pins and verify pin retrieval functionality.
