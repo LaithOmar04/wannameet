@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Alert } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CreatePinModal from '../components/CreatePinModal';
 // import { MapPinPlus } from 'lucide-react-native';
-import { createPin } from '../services/pinService';
+import { createPin, getNearbyPins } from '../services/pinService';
 import { CreatePinRequest, Pin } from '../types/pin';
 
 // TODO: Get current user location for initial region
@@ -14,6 +14,8 @@ const initialRegion = {
   latitudeDelta: 0.02,
   longitudeDelta: 0.02,
 };
+
+const DEFAULT_SEARCH_RADIUS = 2.0;
 
 const MapScreen: React.FC = () => {
   const [isCreatePinModalVisible, setIsCreatePinModalVisible] = useState(false);
@@ -25,6 +27,32 @@ const MapScreen: React.FC = () => {
   const [pins, setPins] = useState<Pin[]>([]);
   const [isCreatingPin, setIsCreatingPin] = useState(false);
   const [createPinError, setCreatePinError] = useState<string | null>(null);
+
+  const [isLoadingPins, setIsLoadingPins] = useState(false);
+  const [loadPinsError, setLoadPinsError] = useState<string | null>(null);
+
+  const loadNearbyPins = async (lat: number, lng: number) => {
+    setIsLoadingPins(true);
+    setLoadPinsError(null);
+    try {
+      const nearbyPins = await getNearbyPins(
+        lat,
+        lng,
+        DEFAULT_SEARCH_RADIUS
+      );
+      setPins(nearbyPins);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+      setLoadPinsError(errorMessage);
+      console.error("Failed to load nearby pins:", error);
+    } finally {
+      setIsLoadingPins(false);
+    }
+  };
+
+  useEffect(() => {
+    loadNearbyPins(initialRegion.latitude, initialRegion.longitude);
+  }, []);
 
   const handleCreatePin = async (data: CreatePinRequest) => {
     setIsCreatingPin(true);
@@ -45,7 +73,6 @@ const MapScreen: React.FC = () => {
   };
 
 
-  // TODO: Load nearby pins from backend
   // TODO: Add a button to refresh pins
 
   return (
@@ -69,6 +96,18 @@ const MapScreen: React.FC = () => {
           />
         ))}
       </MapView>
+      
+      {isLoadingPins && (
+        <View style={styles.overlay}>
+          <Text>Loading pins...</Text>
+        </View>
+      )}
+
+      {loadPinsError && (
+        <View style={[styles.overlay, styles.errorOverlay]}>
+          <Text style={styles.errorText}>Error: {loadPinsError}</Text>
+        </View>
+      )}
 
       <TouchableOpacity
         style={styles.addPinButton}
@@ -129,6 +168,30 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+  },
+  overlay: {
+    position: 'absolute',
+    top: 110,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.22,
+    shadowRadius: 2.22,
+    elevation: 3,
+  },
+  errorOverlay: {
+    backgroundColor: 'rgba(255, 220, 220, 0.95)',
+  },
+  errorText: {
+    color: '#D8000C',
   },
 });
 
