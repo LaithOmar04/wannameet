@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Alert } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import CreatePinModal from '../components/CreatePinModal';
 // import { MapPinPlus } from 'lucide-react-native';
 import { createPin, getNearbyPins } from '../services/pinService';
@@ -18,6 +18,92 @@ const initialRegion = {
 const DEFAULT_SEARCH_RADIUS = 2.0;
 
 const MapScreen: React.FC = () => {
+  const insets = useSafeAreaInsets();
+
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: '#fff',
+    },
+    header: {
+      padding: 15,
+      backgroundColor: '#fff',
+      alignItems: 'center',
+      borderBottomWidth: 1,
+      borderBottomColor: '#eee',
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: 'bold',
+    },
+    map: {
+      flex: 1,
+      width: '100%',
+    },
+    refreshPinsButton: {
+      position: 'absolute',
+      bottom: insets.bottom + 100,
+      right: insets.right + 30,
+      backgroundColor: '#007AFF',
+      borderRadius: 25,
+      width: 50,
+      height: 50,
+      justifyContent: 'center',
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
+      elevation: 5,
+    },
+    addPinButton: {
+      position: 'absolute',
+      bottom: insets.bottom + 30,
+      right: insets.right + 30,
+      backgroundColor: '#007AFF', // A nice blue color
+      borderRadius: 30,
+      width: 60,
+      height: 60,
+      justifyContent: 'center',
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
+      elevation: 5,
+    },
+    overlay: {
+      position: 'absolute',
+      top: 110,
+      alignSelf: 'center',
+      backgroundColor: 'rgba(255, 255, 255, 0.9)',
+      padding: 10,
+      borderRadius: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 1,
+      },
+      shadowOpacity: 0.22,
+      shadowRadius: 2.22,
+      elevation: 3,
+    },
+    errorOverlay: {
+      backgroundColor: 'rgba(255, 220, 220, 0.95)',
+    },
+    errorText: {
+      color: '#D8000C',
+    },
+  });
+
   const [isCreatePinModalVisible, setIsCreatePinModalVisible] = useState(false);
   // TODO: Use current GPS location to initialize the map region.
   const [mapCenter, setMapCenter] = useState({
@@ -138,88 +224,6 @@ const MapScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  header: {
-    padding: 15,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  map: {
-    flex: 1,
-    width: '100%',
-  },
-  refreshPinsButton: {
-    position: 'absolute',
-    bottom: 100,
-    right: 30,
-    backgroundColor: '#007AFF',
-    borderRadius: 25,
-    width: 50,
-    height: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  addPinButton: {
-    position: 'absolute',
-    bottom: 30,
-    right: 30,
-    backgroundColor: '#007AFF', // A nice blue color
-    borderRadius: 30,
-    width: 60,
-    height: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  overlay: {
-    position: 'absolute',
-    top: 110,
-    alignSelf: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    padding: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.22,
-    shadowRadius: 2.22,
-    elevation: 3,
-  },
-  errorOverlay: {
-    backgroundColor: 'rgba(255, 220, 220, 0.95)',
-  },
-  errorText: {
-    color: '#D8000C',
-  },
-});
+
 
 export default MapScreen;
