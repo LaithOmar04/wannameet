@@ -1,56 +1,104 @@
 # FUNCTIONALITY.md
 
 ## Purpose
+
 Define what the system should do, i.e., functionalities.
 
-## Functionality 1: Member Registration
-- Input:
-  - Free-text or form submission containing user information (e.g., name, email, password, university affiliation)
-- Output:
-  - Submission result message (`success`, `exists`, or `validation error`)
-- Success:
-  - All required fields are valid and a new user account is successfully created and stored in the database
-- Failure/Edge Cases:
-  - Missing required field(s) -> return `incomplete` with missing field list
-  - Duplicate email -> return `exists`
-  - Invalid formats -> return `validation error`
-  - Weak password (does not meet requirements) -> return `validation error`
+## Functionality 1: View Nearby Activity Pins
 
-### Functionality 2: Nearby Pin Discovery (Map View)
-- Input:
-  - User GPS location (latitude, longitude) and optional radius parameter
-- Output:
-  - List of active pins within the specified radius, displayed on a map interface
-- Success:
-  - System retrieves and displays all active, non-expired pins within the defined geographic radius
-- Failure/Edge Cases:
-  - No pins in area -> return empty map with “no activity nearby” message
-  - Location services disabled -> prompt user to enable location access
-  - Invalid or missing location data -> return error and prevent map loading
-  - High density of pins -> cluster or limit visible pins to avoid clutter
+* Input:
+
+  * User opens the map screen
+  * Current map center coordinates (latitude, longitude)
+* Output:
+
+  * List of nearby, non-expired pins displayed as markers on the map
+* Success:
+
+  * All non-expired pins within the search radius of the current map center are retrieved and displayed on the map
+* Failure/Edge Cases:
+
+  * No pins in area -> display empty map with no markers
+  * Invalid map center coordinates -> return error and prevent query
+  * Backend unavailable -> display error message
+  * Pin retrieval failure -> display error message and preserve current map state
+
+### Functionality 2: Refresh Nearby Pins
+
+* Input:
+
+  * User presses the refresh button
+* Output:
+
+  * Updated list of nearby pins displayed on the map
+* Success:
+
+  * System reloads nearby pins using the current map center coordinates and updates displayed markers
+* Failure/Edge Cases:
+
+  * Backend unavailable -> display error message
+  * Network request fails -> display error message and preserve current markers
+  * No nearby pins found -> display empty map with no markers
+  * Refresh request already in progress -> ignore duplicate refresh request
 
 ### Functionality 3: Pin Creation
-- Input:
-  - Form submission including post description, category (optional), and timestamp/location data
-- Output:
-  - Confirmation message and creation of a new pin visible on the map
-- Success:
-  - Pin is successfully created, stored in the database, and becomes visible to nearby users
-- Failure/Edge Cases:
-  - Empty or invalid description -> return validation error
-  - User location unavailable -> prevent pin creation and prompt for location access
-  - Excessive posting (spam) -> rate limit and return error
-  - System failure during save -> return failure message and retry option
 
-### Functionality 4: User Messaging System
-- Input:
-  - Message content and recipient user ID (taken from a selected pin/post)
-- Output:
-  - Message delivery status and updated conversation thread
-- Success:
-  - Message is successfully sent, stored, and visible to both sender and recipient in real time
-- Failure/Edge Cases:
-  - Empty message -> return validation error
-  - Recipient unavailable or deleted -> return delivery failure
-  - Blocked user -> prevent message sending and notify sender
-  - Network failure -> queue or retry message delivery
+* Input:
+
+  * Form submission including:
+
+    * Title
+    * Description
+    * Category
+  * Current map center coordinates
+* Output:
+
+  * Confirmation of pin creation and display of the new pin on the map
+* Success:
+
+  * Pin passes validation, is successfully stored, and immediately appears on the map
+* Failure/Edge Cases:
+
+  * Empty title -> return validation error
+  * Empty description -> return validation error
+  * Invalid category -> return validation error
+  * Title exceeds maximum length -> return validation error
+  * Description exceeds maximum length -> return validation error
+  * Backend storage failure -> display error message and do not create pin
+  * Network failure -> display error message and do not create pin
+
+### Functionality 4: Pin Detail Viewing
+
+* Input:
+
+  * User taps an existing pin marker
+* Output:
+
+  * Popup displaying title, description, category, and time since creation
+* Success:
+
+  * Selected pin information is displayed in a custom popup overlay
+* Failure/Edge Cases:
+
+  * Missing timestamp -> display "Created time unknown"
+  * Missing pin fields -> display available information and omit unavailable fields
+  * User closes popup -> popup disappears and map remains usable
+
+### Functionality 5: Discover Pins by Map Navigation
+
+* Input:
+
+  * User pans or zooms the map
+  * User presses refresh
+* Output:
+
+  * Nearby pins corresponding to the currently viewed area
+* Success:
+
+  * System uses the current map center coordinates when querying nearby pins
+  * Displayed pins correspond to the area currently being viewed
+* Failure/Edge Cases:
+
+  * Map center unavailable -> return error and prevent query
+  * Query returns no pins -> display empty map with no markers
+  * Backend query failure -> display error message and preserve current markers
