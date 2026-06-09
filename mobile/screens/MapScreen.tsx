@@ -20,89 +20,46 @@ const DEFAULT_SEARCH_RADIUS = 2.0;
 const MapScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: '#fff',
-    },
-    header: {
-      padding: 15,
-      backgroundColor: '#fff',
-      alignItems: 'center',
-      borderBottomWidth: 1,
-      borderBottomColor: '#eee',
-    },
-    title: {
-      fontSize: 20,
-      fontWeight: 'bold',
-    },
-    map: {
-      flex: 1,
-      width: '100%',
-    },
+  const dynamicStyles = {
     refreshPinsButton: {
-      position: 'absolute',
       bottom: insets.bottom + 100,
       right: insets.right + 30,
-      backgroundColor: '#007AFF',
-      borderRadius: 25,
-      width: 50,
-      height: 50,
-      justifyContent: 'center',
-      alignItems: 'center',
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.25,
-      shadowRadius: 3.84,
-      elevation: 5,
     },
     addPinButton: {
-      position: 'absolute',
       bottom: insets.bottom + 30,
       right: insets.right + 30,
-      backgroundColor: '#007AFF', // A nice blue color
-      borderRadius: 30,
-      width: 60,
-      height: 60,
-      justifyContent: 'center',
-      alignItems: 'center',
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.25,
-      shadowRadius: 3.84,
-      elevation: 5,
     },
-    overlay: {
-      position: 'absolute',
-      top: 110,
-      alignSelf: 'center',
-      backgroundColor: 'rgba(255, 255, 255, 0.9)',
-      padding: 10,
-      borderRadius: 8,
-      alignItems: 'center',
-      justifyContent: 'center',
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 1,
-      },
-      shadowOpacity: 0.22,
-      shadowRadius: 2.22,
-      elevation: 3,
+    pinPopup: {
+      bottom: insets.bottom + 160,
     },
-    errorOverlay: {
-      backgroundColor: 'rgba(255, 220, 220, 0.95)',
-    },
-    errorText: {
-      color: '#D8000C',
-    },
-  });
+  };
+
+  const [selectedPin, setSelectedPin] = useState<Pin | null>(null);
+
+  const formatTimeAgo = (createdAt: string | null | undefined): string => {
+    if (!createdAt) {
+      return "Created time unknown";
+    }
+    const createdDate = new Date(createdAt);
+    if (isNaN(createdDate.getTime())) {
+      return "Created time unknown";
+    }
+  
+    const now = new Date();
+    const diffInSeconds = (now.getTime() - createdDate.getTime()) / 1000;
+    const diffInMinutes = diffInSeconds / 60;
+    const diffInHours = diffInMinutes / 60;
+  
+    if (diffInMinutes < 1) {
+      return "Created just now";
+    } else if (diffInMinutes < 60) {
+      return `Created ${Math.floor(diffInMinutes)} min ago`;
+    } else if (diffInHours < 2) {
+      return "Created 1 hr ago";
+    } else {
+      return `Created ${Math.floor(diffInHours)} hrs ago`;
+    }
+  };
 
   const [isCreatePinModalVisible, setIsCreatePinModalVisible] = useState(false);
   // TODO: Use current GPS location to initialize the map region.
@@ -147,8 +104,8 @@ const MapScreen: React.FC = () => {
       const createdPin = await createPin(data);
       setPins(prevPins => [...prevPins, createdPin]);
       setIsCreatePinModalVisible(false);
-    } catch (error: any) {
-      const errorMessage = error.message || 'An unexpected error occurred.';
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
       setCreatePinError(errorMessage);
       console.error('Failed to create pin:', error);
 
@@ -177,11 +134,22 @@ const MapScreen: React.FC = () => {
           <Marker
             key={pin.pin_id || index}
             coordinate={{ latitude: pin.lat, longitude: pin.lng }}
-            title={pin.title}
-            description={pin.description}
+            onPress={() => setSelectedPin(pin)}
           />
         ))}
       </MapView>
+
+      {selectedPin && (
+        <View style={[styles.pinPopup, dynamicStyles.pinPopup]}>
+          <TouchableOpacity style={styles.pinPopupCloseButton} onPress={() => setSelectedPin(null)}>
+            <Text style={styles.pinPopupCloseText}>X</Text>
+          </TouchableOpacity>
+          <Text style={styles.pinPopupTitle}>{selectedPin.title}</Text>
+          <Text style={styles.pinPopupDescription}>{selectedPin.description}</Text>
+          <Text style={styles.pinPopupCategory}>Category: {selectedPin.category}</Text>
+          <Text style={styles.pinPopupTimeAgo}>{formatTimeAgo(selectedPin.created_at)}</Text>
+        </View>
+      )}
       
       {isLoadingPins && (
         <View style={styles.overlay}>
@@ -196,7 +164,7 @@ const MapScreen: React.FC = () => {
       )}
 
       <TouchableOpacity
-        style={styles.refreshPinsButton}
+        style={[styles.refreshPinsButton, dynamicStyles.refreshPinsButton]}
         onPress={() => loadNearbyPins(mapCenter.latitude, mapCenter.longitude)}
         disabled={isLoadingPins}
       >
@@ -204,7 +172,7 @@ const MapScreen: React.FC = () => {
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.addPinButton}
+        style={[styles.addPinButton, dynamicStyles.addPinButton]}
         onPress={() => setIsCreatePinModalVisible(true)}
       >
         {/* TODO: add svg support */}
@@ -224,6 +192,132 @@ const MapScreen: React.FC = () => {
   );
 };
 
-
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  header: {
+    padding: 15,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  map: {
+    flex: 1,
+    width: '100%',
+  },
+  refreshPinsButton: {
+    position: 'absolute',
+    backgroundColor: '#007AFF',
+    borderRadius: 25,
+    width: 50,
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  addPinButton: {
+    position: 'absolute',
+    backgroundColor: '#007AFF', // A nice blue color
+    borderRadius: 30,
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  overlay: {
+    position: 'absolute',
+    top: 110,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.22,
+    shadowRadius: 2.22,
+    elevation: 3,
+  },
+  errorOverlay: {
+    backgroundColor: 'rgba(255, 220, 220, 0.95)',
+  },
+  errorText: {
+    color: '#D8000C',
+  },
+  pinPopup: {
+    position: "absolute",
+    left: 20,
+    right: 20,
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 16,
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
+  pinPopupTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+  pinPopupDescription: {
+    fontSize: 14,
+    marginBottom: 10,
+  },
+  pinPopupCategory: {
+    fontSize: 12,
+    fontStyle: 'italic',
+    color: '#666',
+    marginBottom: 10,
+  },
+  pinPopupTimeAgo:{
+    fontSize: 12,
+    color: '#666',
+  },
+  pinPopupCloseButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 15,
+    width: 40,
+    height: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pinPopupCloseText: {
+    fontSize: 18,
+    color: '#333',
+    lineHeight: 30,
+  },
+});
 
 export default MapScreen;
