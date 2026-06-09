@@ -9,8 +9,8 @@ import { CreatePinRequest, Pin } from '../types/pin';
 
 // TODO: Get current user location for initial region
 const initialRegion = {
-  latitude: 34.0689,
-  longitude: -117.8235,
+  latitude: 33.97376634448059,
+  longitude: -117.32804768669352,
   latitudeDelta: 0.02,
   longitudeDelta: 0.02,
 };
@@ -127,8 +127,15 @@ const MapScreen: React.FC = () => {
         style={styles.map}
         provider={PROVIDER_GOOGLE}
         initialRegion={initialRegion}
+        showsMyLocationButton={false}
+        toolbarEnabled={false}
         // TODO: Pin placement currently uses map center coordinates.
-        onRegionChangeComplete={(region) => setMapCenter({ latitude: region.latitude, longitude: region.longitude })}
+        onRegionChangeComplete={(region) => 
+          setMapCenter({ 
+            latitude: region.latitude, 
+            longitude: region.longitude 
+          })
+        }
       >
         {pins.map((pin, index) => (
           <Marker
