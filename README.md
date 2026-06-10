@@ -89,6 +89,8 @@ This document defines component ownership and contracts between the interface, e
 The demo video is located at the following hyperlink:
 [Demo Link](https://drive.google.com/file/d/1M0k_rvlszrIPnoJcp-DB1VvV-EpBMVoj/view?usp=sharing)
 
+---
+
 ## Current Features
 
 * View nearby activity pins on a map
